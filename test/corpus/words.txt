@@ -1,0 +1,82 @@
+==================
+shebang and comment
+==================
+
+#!/bin/execlineb -P
+# comment
+echo hi
+
+---
+
+(program
+  (shebang)
+  (comment)
+  (word (text))
+  (word (text)))
+
+==================
+glued word
+==================
+
+foo"bar"${y}baz\ qux
+
+---
+
+(program
+  (word
+    (text)
+    (string (string_content))
+    (variable)
+    (text)
+    (escape_sequence)
+    (text)))
+
+==================
+strings keep # and expand variables
+==================
+
+echo "# not a comment ${x}\n"
+
+---
+
+(program
+  (word (text))
+  (word
+    (string
+      (string_content)
+      (variable)
+      (escape_sequence))))
+
+==================
+nested blocks
+==================
+
+case -s $status { 33 { exit 0 } }
+
+---
+
+(program
+  (word (text))
+  (word (text))
+  (word (variable))
+  (block
+    (word (text))
+    (block
+      (word (text))
+      (word (text)))))
+
+==================
+special variables and a lone dollar
+==================
+
+echo $# $@ $? $1 cost$
+
+---
+
+(program
+  (word (text))
+  (word (variable))
+  (word (variable))
+  (word (variable))
+  (word (variable))
+  (word (text) (text)))
